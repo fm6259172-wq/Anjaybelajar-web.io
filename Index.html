@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fadel Learn — Belajar SD/SMP</title>
+  <meta name="description" content="Fadel Learn - Aplikasi belajar SD/SMP dengan kuis, PR dari foto/teks, dan mode duel hati 5.">
+  <!-- Google font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#0b1220;
+      --accent1:#5eead4; /* mint */
+      --accent2:#a78bfa; /* purple */
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.04);
+      --kid1: #60a5fa;
+      --kid2: #7c3aed;
+      --danger:#ff6b6b;
+      --success:#34d399;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg, #071025 0%, #07122a 60%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:24px;
+    }
+    .container{max-width:1100px;margin:0 auto}
+    header{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+    .logo{
+      display:flex;align-items:center;gap:12px;
+      background: linear-gradient(90deg,var(--kid1),var(--kid2));
+      padding:8px 12px;border-radius:12px;
+      box-shadow: 0 6px 18px rgba(124,58,237,0.12);
+    }
+    .logo h1{margin:0;font-size:18px;font-weight:700;color:#041029}
+    nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+    .tab{background:var(--glass);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--muted);}
+    .tab.active{background:linear-gradient(90deg,var(--kid1),var(--kid2));color:#041029;box-shadow:0 6px 12px rgba(10,20,40,0.4)}
+    main{display:grid;grid-template-columns: 1fr 360px;gap:20px;}
+    @media(max-width:980px){ main{grid-template-columns:1fr} nav{order:3} }
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.02)}
+    .hero{display:flex;gap:18px;align-items:center}
+    .hero .left{flex:1}
+    .hero h2{margin:0;font-size:24px}
+    .hero p{margin:8px 0;color:var(--muted)}
+    .buttons{display:flex;gap:8px;margin-top:10px}
+    .btn{padding:8px 12px;border-radius:10px;cursor:pointer;border:none;font-weight:700}
+    .btn.primary{background:linear-gradient(90deg,var(--kid1),var(--kid2));color:#041029}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.05);color:var(--muted)}
+    /* subjects list */
+    .subjects{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .subj{background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:10px;font-weight:600;color:var(--muted);font-size:13px}
+    /* PR panel */
+    .pr-area{display:grid;gap:10px}
+    input[type="file"]{display:block}
+    textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .small{font-size:13px;color:var(--muted)}
+    /* quiz */
+    .question{padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));margin-bottom:10px}
+    .choices{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .choice{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+    .choice.correct{outline:2px solid var(--success)}
+    .choice.wrong{outline:2px solid var(--danger)}
+    .status{margin-top:8px;font-weight:700}
+    /* duel */
+    .duel-players{display:flex;gap:12px}
+    .player{flex:1;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02)) }
+    .hearts{display:flex;gap:4px;margin-top:8px}
+    .heart{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-weight:800}
+    .heart.lost{background:rgba(255,255,255,0.01);opacity:0.25}
+    footer{margin-top:22px;color:var(--muted);font-size:13px;text-align:center}
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .flex{display:flex;gap:8px;align-items:center}
+    .center{text-align:center}
+    .badge{padding:4px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-weight:700}
+    .hint{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <rect x="0" y="0" width="24" height="24" rx="6" fill="white" opacity="0.12"></rect>
+          <path d="M6 12c0-3.313 2.687-6 6-6s6 2.687 6 6-2.687 6-6 6-6-2.687-6-6z" fill="white" opacity="0.14"></path>
+          <path d="M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0z" fill="#041029"></path>
+        </svg>
+        <div>
+          <h1>Fadel Learn</h1>
+          <div style="font-size:12px;color:#022035">Belajar SD–SMP • Smart • Ramah Anak</div>
+        </div>
+      </div>
+
+      <nav>
+        <div class="tab active" data-tab="home">Home</div>
+        <div class="tab" data-tab="pr">PR (Foto / Teks)</div>
+        <div class="tab" data-tab="quiz">Kuis Campur (10 soal)</div>
+        <div class="tab" data-tab="duel">Duel 2 Pemain</div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- LEFT: main content -->
+      <section id="content-main" class="card">
+        <!-- HOME -->
+        <div id="home">
+          <div class="hero">
+            <div class="left">
+              <h2>Fadel — Teman Belajarmu</h2>
+              <p>Belajar berbagai mata pelajaran SD–SMP: SKI, Akhlak, Fikih, Hadist, Bahasa Indonesia, Bahasa Inggris, PJOK, PKN, Matematika, IPA, IPS, Seni, KMHD, PAI, Arab, Melayu. Mengerjakan PR dari foto / teks, kuis campur 10 soal, dan mode duel untuk 2 orang dengan sistem <strong>Hati 5</strong>.</p>
+              <div class="buttons">
+                <button class="btn primary" data-open="pr">Mengerjakan PR</button>
+                <button class="btn ghost" data-open="quiz">Mulai Kuis 10 Soal</button>
+                <button class="btn ghost" data-open="duel">Main Duel (2 pemain)</button>
+              </div>
+            </div>
+            <div class="right center" style="width:240px">
+              <div style="padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));">
+                <div style="font-weight:800;font-size:18px">Mode Hati</div>
+                <div class="hint">Setiap peserta mulai dengan <strong>5 hati</strong>. Salah menjawab → hati berkurang 1.</div>
+                <div style="margin-top:10px" class="badge">Ramah anak • Aman • Tanpa login</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px" class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-weight:800">Daftar Mata Pelajaran</div>
+              <div class="small muted">Pilih saat membuat kuis/PR</div>
+            </div>
+            <div class="subjects" style="margin-top:12px" id="subject-list">
+              <!-- subjects inserted by JS -->
+            </div>
+          </div>
+
+          <div style="margin-top:12px" class="card">
+            <strong>Tips singkat:</strong>
+            <ul class="muted" style="margin-top:8px">
+              <li>Untuk PR dari foto — gunakan tombol upload dan tunggu proses OCR selesai (eksperimental).</li>
+              <li>Auto-solve hanya untuk operasi aritmatika sederhana (angka + operator + - * /).</li>
+              <li>Mode Duel: 2 pemain bergantian menjawab, hati 5 masing-masing.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- PR -->
+        <div id="pr" style="display:none">
+          <h3>PR — Upload Foto / Masukkan Teks</h3>
+          <div class="pr-area">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><strong>Upload foto PR</strong><div class="small muted">Gunakan foto yang jelas (teks terbaca)</div></div>
+                <div class="small muted">OCR by Tesseract.js (eksperimental)</div>
+              </div>
+              <input type="file" id="pr-file" accept="image/*">
+              <div id="ocr-status" class="small muted">Belum ada file.</div>
+              <div style="margin-top:8px">
+                <button class="btn primary" id="start-ocr">Start OCR</button>
+                <button class="btn ghost" id="clear-ocr">Clear</button>
+              </div>
+              <div style="margin-top:10px">
+                <label class="small muted">Hasil OCR:</label>
+                <textarea id="ocr-result" placeholder="Hasil akan muncul di sini..."></textarea>
+              </div>
+            </div>
+
+            <div class="card">
+              <strong>Masukkan teks soal / PR</strong>
+              <textarea id="text-pr" placeholder="Tempel soal di sini jika tidak memakai foto..."></textarea>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn primary" id="auto-solve">Auto-solve (eksperimental)</button>
+                <button class="btn ghost" id="explain-btn">Beri Petunjuk / Penjelasan</button>
+                <div class="hint" style="align-self:center">Auto-solve bekerja pada ekspresi aritmetika sederhana seperti "12 + 5 * 2".</div>
+              </div>
+
+              <div id="auto-output" style="margin-top:10px" class="small muted"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px" class="card">
+            <strong>Catatan guru / siswa</strong>
+            <p class="muted">Fitur auto-solve sangat terbatas. Untuk soal berhitung sederhana, sistem akan mencoba menghitung. Untuk soal teks/rumus, gunakan penjelasan manual atau minta bantuan guru.</p>
+          </div>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quiz" style="display:none">
+          <h3>Kuis Campur - 10 Soal</h3>
+          <div class="card">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <label class="muted">Pilih mata pelajaran (boleh semua):</label>
+              <select id="quiz-subject" multiple style="min-width:200px;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit">
+                <!-- options by JS -->
+              </select>
+              <button class="btn primary" id="start-quiz">Mulai Kuis 10 Soal</button>
+            </div>
+          </div>
+
+          <div id="quiz-area" style="margin-top:12px;display:none">
+            <div class="question card" id="qbox">
+              <!-- question inserted here -->
+            </div>
+            <div class="status" id="quiz-status"></div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn ghost" id="prev-q">Sebelumnya</button>
+              <button class="btn ghost" id="next-q">Selanjutnya</button>
+              <div style="margin-left:auto" id="quiz-score">Skor: 0 / 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DUEL -->
+        <div id="duel" style="display:none">
+          <h3>Duel 2 Pemain — Mode Hati 5</h3>
+          <div class="card">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input id="p1name" placeholder="Nama Pemain 1" style="padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit">
+              <input id="p2name" placeholder="Nama Pemain 2" style="padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit">
+              <select id="duel-subject" style="padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit">
+                <!-- options by JS -->
+              </select>
+              <button class="btn primary" id="start-duel">Mulai Duel</button>
+            </div>
+          </div>
+
+          <div id="duel-area" style="margin-top:12px;display:none">
+            <div class="duel-players">
+              <div class="player card" id="player1">
+                <div style="font-weight:800" id="p1title">Pemain 1</div>
+                <div class="hearts" id="p1hearts"></div>
+                <div style="margin-top:10px" class="small muted">Giliran: <span id="turn-indicator">-</span></div>
+              </div>
+              <div class="player card" id="player2">
+                <div style="font-weight:800" id="p2title">Pemain 2</div>
+                <div class="hearts" id="p2hearts"></div>
+                <div style="margin-top:10px" class="small muted">Skor: <span id="p2score">0</span></div>
+              </div>
+            </div>
+
+            <div id="duel-q" class="card" style="margin-top:12px">
+              <!-- duel question -->
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn ghost" id="duel-ans-a">A</button>
+              <button class="btn ghost" id="duel-ans-b">B</button>
+              <button class="btn ghost" id="duel-ans-c">C</button>
+              <button class="btn ghost" id="duel-ans-d">D</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT: sidebar -->
+      <aside class="card" style="height:fit-content">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Ringkasan</div>
+            <div class="small muted">Status & bantuan cepat</div>
+          </div>
+          <div class="badge">Fadel AI (lokal)</div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div><strong>OCR Status:</strong></div>
+          <div id="side-ocr" class="small muted">Belum dijalankan</div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div><strong>Auto-solve:</strong></div>
+          <div id="side-autosolve" class="small muted">Nonaktif</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div style="font-weight:800">Petunjuk Cepat</div>
+          <ul class="muted" style="margin-top:8px">
+            <li>Pakai foto yang jelas untuk OCR.</li>
+            <li>Pilih mata pelajaran saat mulai kuis/duel.</li>
+            <li>Mode duel: hati 5, siapa habis dulu kalah.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Dibuat dengan semangat belajar • Fadel Learn • (Demo offline)
+    </footer>
+  </div>
+
+  <!-- Tesseract.js CDN (untuk OCR client-side) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4.1.1/dist/tesseract.min.js"></script>
+
+  <script>
+    /************************************************************************
+     * DATA: daftar mata pelajaran & bank soal contoh
+     ************************************************************************/
+    const SUBJECTS = [
+      "SKI","Akhlak","Fikih","Hadist","Bahasa Indonesia","Bahasa Inggris",
+      "PJOK","PKN","Matematika","IPA","IPS","Seni","KMHD","PAI","Arab","Melayu"
+    ];
+
+    // Bank soal sederhana (tiap item: {subject, question, choices, answerIndex})
+    // Untuk demo, setiap subj punya 1-2 contoh. Kamu bisa tambahkan soal sendiri.
+    const QUESTION_BANK = [
+      {subject:"Matematika", question:"Berapakah 12 + 8 ?", choices:["18","20","22","16"], answer:0},
+      {subject:"Matematika", question:"Hasil 7 x 6 adalah ...", choices:["42","36","48","40"], answer:0},
+      {subject:"Bahasa Indonesia", question:"Sinonim kata 'cantik' adalah ...", choices:["jelek","indah","buruk","kotor"], answer:1},
+      {subject:"Bahasa Inggris", question:"Translate: 'I go to school' = ?", choices:["Saya pergi ke pasar","Saya pergi ke sekolah","Saya makan","Saya tidur"], answer:1},
+      {subject:"IPA", question:"Planet terdekat dengan Matahari adalah ...", choices:["Bumi","Mars","Merkurius","Venus"], answer:2},
+      {subject:"IPS", question:"Ibukota Indonesia adalah ...", choices:["Jakarta","Bandung","Surabaya","Medan"], answer:0},
+      {subject:"PKN", question:"Simbol Pancasila sila pertama adalah ...", choices:["Bintang","Rantai","Pohon","Kepala Banteng"], answer:0},
+      {subject:"PJOK", question:"Olahraga yang memerlukan bola kecil adalah ...", choices:["Sepak bola","Basket","Tenis meja","Renang"], answer:2},
+      {subject:"Seni", question:"Warna primer adalah ...", choices:["Merah, kuning, biru","Hitam, putih, abu","Hijau, ungu, oranye","Cyan, magenta, kuning"], answer:0},
+      {subject:"PAI", question:"Kitab suci umat Islam adalah ...", choices:["Alkitab","Veda","Al-Qur'an","Tripitaka"], answer:2},
+      {subject:"Hadist", question:"Perkataan dan perbuatan Nabi disebut ...", choices:["Sunnah","Hukum","Al-Qur'an","Ijma"], answer:0},
+      {subject:"Fikih", question:"Wudhu dilakukan sebelum ...", choices:["Berolahraga","Sholat","Tidur","Makan"], answer:1},
+      {subject:"Bahasa Melayu", question:"Kata 'terima kasih' dalam Melayu artinya ...", choices:["Please","Thank you","Sorry","Hello"], answer:1},
+      {subject:"Arab", question:"Salam dalam Arab adalah ...", choices:["Assalamu'alaikum","Selamat","Halo","Terima"], answer:0},
+      {subject:"SKI", question:"Salah satu nama nabi adalah ...", choices:["Nabi Adam","Raja","Presiden","Wali"], answer:0},
+      {subject:"Akhlak", question:"Perbuatan jujur adalah contoh akhlak ...", choices:["Buruk","Baik","Netral","Jejaka"], answer:1}
+    ];
+
+    /************************************************************************
+     * HELPERS & UI INIT
+     ************************************************************************/
+    function el(q){return document.querySelector(q)}
+    function els(q){return Array.from(document.querySelectorAll(q))}
+
+    // fill subject lists
+    const subjContainer = el('#subject-list');
+    SUBJECTS.forEach(s => {
+      const d = document.createElement('div');
+      d.className = 'subj';
+      d.textContent = s;
+      subjContainer.appendChild(d);
+    });
+
+    // fill select options
+    const quizSelect = el('#quiz-subject');
+    const duelSelect = el('#duel-subject');
+    SUBJECTS.forEach(s => {
+      const o1 = document.createElement('option'); o1.value = s; o1.textContent = s;
+      quizSelect.appendChild(o1);
+      const o2 = document.createElement('option'); o2.value = s; o2.textContent = s;
+      duelSelect.appendChild(o2);
+    });
+
+    /************************************************************************
+     * TAB NAVIGATION
+     ************************************************************************/
+    els('.tab').forEach(t => t.addEventListener('click', () => {
+      els('.tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      const tab = t.getAttribute('data-tab');
+      ['home','pr','quiz','duel'].forEach(id => el(id).style.display = (id === tab ? 'block' : 'none'));
+      // small: focus first input
+      if(tab === 'pr') el('#text-pr').focus();
+    }));
+
+    els('[data-open]').forEach(b => b.addEventListener('click', (e) => {
+      const target = b.dataset.open;
+      els('.tab').forEach(x=>x.classList.remove('active'));
+      const tab = els(`.tab[data-tab="${target}"]`)[0];
+      if(tab) tab.classList.add('active');
+      ['home','pr','quiz','duel'].forEach(id => el(id).style.display = (id === target ? 'block' : 'none'));
+    }));
+
+    /************************************************************************
+     * OCR (Tesseract.js) - Eksperimental
+     ************************************************************************/
+    const fileInput = el('#pr-file');
+    const startOCRBtn = el('#start-ocr');
+    const clearOCRBtn = el('#clear-ocr');
+    const ocrStatus = el('#ocr-status');
+    const ocrResult = el('#ocr-result');
+    const sideOcr = el('#side-ocr');
+
+    let lastImageFile = null;
+
+    fileInput.addEventListener(
