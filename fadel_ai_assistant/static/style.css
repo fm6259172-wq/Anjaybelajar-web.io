@@ -1,0 +1,40 @@
+body {
+    font-family: sans-serif;
+    background-color: #d7f0d1; /* Light green background */
+    /* background-image: url('your-image-url.jpg'); */ /* Uncomment to add an image */
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+#chat-container {
+    width: 400px;
+    margin: 50px auto;
+    border: 1px solid #ccc;
+    padding: 10px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+#chat-box {
+    height: 300px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin-bottom: 10px;
+    overflow-y: scroll;
+    border-radius: 5px;
+}
+
+#user-input {
+    width: 300px;
+    padding: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+#send-button {
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+}
